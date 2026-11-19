@@ -6,4 +6,6 @@ export interface IOrderRepository {
     total: number;
     status: string;
   }): Promise<any>;
+
+  findById(id: number): Promise<any | null>;
 }

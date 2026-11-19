@@ -8,14 +8,19 @@ const app = express();
 
 app.use(express.json());
 
-// Obtém o OrderController através do Inversify
+
 const orderController = container.get<OrderController>(
   TYPES.OrderController
 );
 
-// Registra a rota de pedidos
+
 app.post('/orders', (req, res) => {
   orderController.processOrder(req, res);
+});
+
+
+app.get('/orders/:id', (req, res) => {
+  orderController.getOrderById(req, res);
 });
 
 export default app;

@@ -1,3 +1,4 @@
+
 import { injectable, inject } from 'inversify';
 import { PrismaClient } from '@prisma/client';
 import { TYPES } from '../container/types';
@@ -19,5 +20,11 @@ export class PrismaOrderRepository implements IOrderRepository {
     status: string;
   }) {
     return this.prisma.order.create({ data });
+  }
+
+  async findById(id: number) {
+    return this.prisma.order.findUnique({
+      where: { id }
+    });
   }
 }

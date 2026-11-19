@@ -23,4 +23,10 @@ export class InMemoryOrderRepository implements IOrderRepository {
 
     return order;
   }
+
+  async findById(id: number) {
+    const order = this.orders.find(order => order.id === id);
+
+    return order ?? null;
+  }
 }

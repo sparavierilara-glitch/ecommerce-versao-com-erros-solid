@@ -99,5 +99,14 @@ export class OrderService {
       emailPreview: email.previewUrl
     };
   }
-}
 
+  async findOrderById(id: number) {
+    const order = await this.orderRepository.findById(id);
+
+    if (!order) {
+      throw new Error(`Pedido ${id} não encontrado`);
+    }
+
+    return order;
+  }
+}

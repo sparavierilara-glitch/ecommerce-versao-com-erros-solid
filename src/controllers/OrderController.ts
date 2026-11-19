@@ -52,4 +52,38 @@ export class OrderController {
       });
     }
   }
+
+  async getOrderById(req: Request, res: Response) {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        error: 'ID do pedido inválido'
+      });
+    }
+
+    try {
+      const order = await this.orderService.findOrderById(id);
+
+      return res.status(200).json(order);
+
+    } catch (error: unknown) {
+      if (
+        error instanceof Error &&
+        error.message.includes('não encontrado')
+      ) {
+        return res.status(404).json({
+          error: error.message
+        });
+      }
+
+      logger.error('Erro ao buscar pedido:', error);
+
+      return res.status(500).json({
+        error: error instanceof Error
+          ? error.message
+          : 'Erro desconhecido'
+      });
+    }
+  }
 }
