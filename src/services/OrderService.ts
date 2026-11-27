@@ -3,9 +3,9 @@ import { injectable, inject } from 'inversify';
 
 import { IOrderRepository } from '../repositories/IOrderRepository';
 import { IProductRepository } from '../repositories/IProductRepository';
-import { NotificationService } from './NotificationService';
 import { PaymentMethodRegistry } from '../payments/PaymentMethodRegistry';
 import { ProductFactory } from '../domain/ProductFactory';
+import { IOrderQueue } from '../queues/IOrderQueue';
 import { TYPES } from '../container/types';
 
 @injectable()
@@ -17,8 +17,8 @@ export class OrderService {
     @inject(TYPES.ProductRepository)
     private productRepository: IProductRepository,
 
-    @inject(TYPES.NotificationService)
-    private notificationService: NotificationService,
+    @inject(TYPES.OrderQueue)
+    private orderQueue: IOrderQueue,
 
     @inject(TYPES.PaymentMethodRegistry)
     private paymentMethodRegistry: PaymentMethodRegistry
@@ -39,7 +39,9 @@ export class OrderService {
 
     for (const item of items) {
       if (item.quantity <= 0) {
-        throw new Error('A quantidade do produto deve ser maior que zero');
+        throw new Error(
+          'A quantidade do produto deve ser maior que zero'
+        );
       }
 
       const productData = await this.productRepository.findById(
@@ -47,7 +49,9 @@ export class OrderService {
       );
 
       if (!productData) {
-        throw new Error(`Produto ${item.productId} não encontrado`);
+        throw new Error(
+          `Produto ${item.productId} não encontrado`
+        );
       }
 
       const product = ProductFactory.create(productData);
@@ -72,7 +76,11 @@ export class OrderService {
 
     await payment.process(paymentDetails);
 
-    return this.saveOrder(customer, productsDetails, totalAmount);
+    return this.saveOrder(
+      customer,
+      productsDetails,
+      totalAmount
+    );
   }
 
   async saveOrder(
@@ -87,16 +95,16 @@ export class OrderService {
       status: 'confirmed'
     });
 
-    const email = await this.notificationService.sendOrderConfirmation(
+    await this.orderQueue.publish({
       customer,
-      order.id,
+      orderId: order.id,
       totalAmount,
       productsDetails
-    );
+    });
 
     return {
       order,
-      emailPreview: email.previewUrl
+      message: 'Pedido criado e enviado para a fila de processamento'
     };
   }
 

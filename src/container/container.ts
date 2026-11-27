@@ -2,19 +2,15 @@
 import { Container } from 'inversify';
 import { PrismaClient } from '@prisma/client';
 
-
 import { TYPES } from './types';
-
 
 import { PrismaOrderRepository } from '../repositories/PrismaOrderRepository';
 import { InMemoryOrderRepository } from '../repositories/InMemoryOrderRepository';
 import { PrismaProductRepository } from '../repositories/PrismaProductRepository';
 import { InMemoryProductRepository } from '../repositories/InMemoryProductRepository';
 
-
 import { EtherealMailProvider } from '../providers/EtherealMailProvider';
 import { ConsoleMailProvider } from '../providers/ConsoleMailProvider';
-
 
 import { CreditCardPayment } from '../payments/CreditCardPayment';
 import { DebitCardPayment } from '../payments/DebitCardPayment';
@@ -22,15 +18,15 @@ import { PixPayment } from '../payments/PixPayment';
 import { IPaymentMethod } from '../payments/IPaymentMethod';
 import { PaymentMethodRegistry } from '../payments/PaymentMethodRegistry';
 
-
 import { NotificationService } from '../services/NotificationService';
 import { OrderService } from '../services/OrderService';
 import { OrderController } from '../controllers/OrderController';
 
+import { RedisOrderQueue } from '../queues/RedisOrderQueue';
+
 const container = new Container();
 
 const appEnv = process.env.APP_ENV || 'dev';
-
 
 if (appEnv === 'dev') {
   container.bind(TYPES.PrismaClient)
@@ -48,7 +44,6 @@ if (appEnv === 'dev') {
     .to(EtherealMailProvider)
     .inSingletonScope();
 }
-
 
 else if (appEnv === 'test') {
   container.bind(TYPES.OrderRepository)
@@ -68,7 +63,6 @@ else {
   throw new Error(`Ambiente inválido: ${appEnv}`);
 }
 
-
 container.bind<IPaymentMethod>(TYPES.PaymentMethod)
   .to(CreditCardPayment)
   .inSingletonScope();
@@ -80,7 +74,6 @@ container.bind<IPaymentMethod>(TYPES.PaymentMethod)
 container.bind<IPaymentMethod>(TYPES.PaymentMethod)
   .to(PixPayment)
   .inSingletonScope();
-
 
 container.bind(TYPES.PaymentMethodRegistry)
   .to(PaymentMethodRegistry)
@@ -96,6 +89,11 @@ container.bind(TYPES.OrderService)
 
 container.bind(TYPES.OrderController)
   .to(OrderController)
+  .inSingletonScope();
+
+
+container.bind(TYPES.OrderQueue)
+  .to(RedisOrderQueue)
   .inSingletonScope();
 
 export { container };

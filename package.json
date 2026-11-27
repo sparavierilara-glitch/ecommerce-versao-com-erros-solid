@@ -3,19 +3,23 @@
   "version": "1.0.0",
   "description": "Projeto legado para refatoração SOLID",
   "main": "src/server.ts",
- "scripts": {
+  
+"scripts": {
   "dev": "tsx watch src/server.ts",
+  "worker": "tsx src/worker.ts",
   "prisma:generate": "prisma generate",
   "prisma:migrate": "prisma migrate dev --name init",
   "prisma:seed": "tsx prisma/seed.ts",
   "start": "prisma generate && prisma db push && tsx prisma/seed.ts && tsx src/server.ts"
-  },
+},
+
   "dependencies": {
     "@prisma/client": "^6.0.0",
     "dotenv": "^18.0.9",
     "express": "^4.21.0",
     "inversify": "^7.11.0",
     "nodemailer": "^7.0.11",
+    "redis": "^6.4.0",
     "reflect-metadata": "^0.2.2",
     "winston": "^3.11.0"
   },

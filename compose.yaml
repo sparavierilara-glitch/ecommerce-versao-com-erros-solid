@@ -14,6 +14,14 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   api:
     build: .
     ports:
@@ -21,8 +29,24 @@ services:
     environment:
       APP_ENV: dev
       DATABASE_URL: postgresql://postgres:postgres@banco:5432/ecommerce?schema=public
+      REDIS_URL: redis://redis:6379
     depends_on:
       banco:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: .
+    command: sh -c "npm run prisma:generate && npm run worker"
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: postgresql://postgres:postgres@banco:5432/ecommerce?schema=public
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      banco:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
 volumes:

@@ -36,10 +36,9 @@ export class OrderController {
         paymentDetails
       );
 
-      return res.json({
-        message: 'Pedido processado com sucesso',
-        orderId: result.order.id,
-        emailPreview: result.emailPreview
+      return res.status(202).json({
+        message: result.message,
+        orderId: result.order.id
       });
 
     } catch (error: unknown) {
